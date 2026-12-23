@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kayıp Harf</title>
+<meta name="claude:search" content="Üç aşamalı bir şifre çözme sayfası. Kitaptan bulunan cevaplar yazıldıkça sıradaki ödül açılır.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#24356b;--paper:#fbfcff;--ink:#1d2a5b;--accent:#b4234a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1533;--paper:#1c244a;--ink:#e8ecfa;--accent:#ff8aa6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 "EB Garamond",Georgia,serif}
+main{max-width:30rem;margin:2rem auto;width:calc(100% - 2rem);background:var(--paper);padding:2.5rem 1.5rem 2.5rem 2rem;border-radius:2px 14px 14px 2px;border-left:10px solid var(--accent)}
+h1{font-size:2.8rem;line-height:1.1;font-style:italic;font-weight:400;text-align:center;margin:0 0 2rem}
+#ipucu{white-space:pre-line}
+input,button{font:inherit;width:100%;padding:.8rem;border:0;border-bottom:2px solid var(--ink);background:transparent;color:var(--ink);text-align:center}
+button{margin-top:1rem;border:0;border-radius:99px;background:var(--accent);color:var(--paper);cursor:pointer}
+.odul{font-style:italic;text-align:center;color:var(--accent)}
+#msg{text-align:center}
+#son{text-align:center;font-size:1.45rem;font-style:italic;border-top:1px solid var(--accent);padding-top:1.5rem}
+#son::before{content:"♥";display:block;font-size:3rem;color:var(--accent);font-style:normal}
+@media (prefers-reduced-motion:no-preference){.odul,#son{animation:ac 1.2s ease}@keyframes ac{from{opacity:0}}}
+details{margin-top:1.2rem;text-align:center;font-size:.95rem}summary{cursor:pointer}#kucuk{white-space:pre-line}
+</style>
+</head>
+<body>
+<main>
+<h1>Kayıp Harf</h1>
+<div id="oduller" aria-live="polite"></div>
+<div id="soru">
+<p id="ipucu"></p>
+<input id="cevap" aria-label="Cevabın" autocomplete="off">
+<button id="dene">Kilidi aç</button>
+<details id="yardim"><summary>Küçük bir ipucu ister misin?</summary><p id="kucuk"></p></details>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p id="son" hidden>Hayrunnisa, ben en güzel dizeyi kitapta aradım, meğer adını söylemek yetiyormuş. Sayfalar biter, benim sana söyleyeceklerim bitmez.</p>
+</main>
+<script>
+// BURAYI DEĞİŞTİR: ipucu, cevap ve ödül
+const SEVGILI_ADI = "Hayrunnisa";
+const asamalar = [
+  {ipucu:"Bu kitabın şairi bir harfini kaybetti. Hangisini?", cevap:"y", odul:"Buldun. Şimdi sıra benim kaybettiğimde."},
+  {ipucu:"Altı şiir, altı noktalı harf. Sıra karışık; kelimeyi sen kuracaksın.\n\n• Soruyla başlarım, cevabım yasla gelir.\n• Bir söz veririm: Bu konuda son kez konuşuyorum.\n• Sözlükte beni arama, kapağa bak.\n• Kokum adımdan belli değil, dikenim de anılmıyor burada.\n• İlk insanlardan beri suçlu benim.\n• Balla başlar gibiyim ama arıyla işim yok.", cevap:"kalbim", odul:"Kaybettiğim şeyi buldun."},
+  {ipucu:"Peki şimdi nerede olduğunu biliyor musun?", cevap:SEVGILI_ADI, odul:"Şair harfini geri almadı. Ben de kalbimi geri istemiyorum."}
+];
+const $ = id => document.getElementById(id);
+const sade = s => s.toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/[.,!?]/g,"").replace(/\s+/g," ").trim();
+let n = 0;
+const ipuclari = [
+  "Kapaktaki soyadı, bildiğin yaygın yazılışıyla karşılaştır.",
+  "Kapağı ve içindekiler sayfasını yanında tut. Balla başlar gibi olan şiir “Bal” ile başlıyor. Altı harf bir araya gelince sana ait olmayan ama sende duran bir şeyi söylüyor.",
+  "Aynaya bak ve adını yaz."
+];
+function goster(){
+  if(n === asamalar.length){ $("soru").hidden = true; $("son").hidden = false; return; }
+  $("ipucu").textContent = asamalar[n].ipucu;
+  $("cevap").value = "";
+  $("kucuk").textContent = ipuclari[n];
+  $("yardim").open = false;
+}
+function dene(){
+  if(sade($("cevap").value) !== sade(asamalar[n].cevap)){ $("msg").textContent = "Henüz değil. Kitaba bir daha bak."; return; }
+  const p = document.createElement("p");
+  p.className = "odul"; p.textContent = asamalar[n].odul;
+  $("oduller").append(p); $("msg").textContent = ""; n++; goster();
+}
+$("dene").onclick = dene;
+$("cevap").onkeydown = e => { if(e.key === "Enter") dene(); };
+goster();
+</script>
+</body>
+</html>
